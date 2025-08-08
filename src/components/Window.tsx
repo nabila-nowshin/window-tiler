@@ -31,6 +31,15 @@ const Window: React.FC<WindowProps> = ({
     "left" | "right" | "top" | "bottom" | null
   >(null);
 
+  const [snapSize, setSnapSize] = useState<{
+    width: number;
+    height: number;
+  } | null>(null);
+
+  const snappingRef = React.useRef<"left" | "right" | "top" | "bottom" | null>(
+    null
+  );
+
   const handleMouseDown = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
     setDragging(true);
     setOffset({
@@ -38,6 +47,8 @@ const Window: React.FC<WindowProps> = ({
       y: e.clientY - position.y,
     });
     bringToFront(id);
+    // setSnappingSide("left");
+    // console.log(snappingSide);
   };
 
   const handleMouseMove = (e: MouseEvent) => {
@@ -55,15 +66,74 @@ const Window: React.FC<WindowProps> = ({
     const isNearTop = newY <= threshold;
     const isNearBottom = newY + windowHeight >= window.innerHeight - threshold;
 
-    if (isNearLeft) setSnappingSide("left");
-    else if (isNearRight) setSnappingSide("right");
-    else if (isNearTop) setSnappingSide("top");
-    else if (isNearBottom) setSnappingSide("bottom");
-    else setSnappingSide(null);
+    if (isNearLeft) {
+      snappingRef.current = "left";
+      setSnappingSide("left");
+      console.log("Snapping to:", snappingRef.current);
+    } else if (isNearRight) {
+      snappingRef.current = "right";
+      setSnappingSide("right");
+    } else if (isNearTop) {
+      snappingRef.current = "top";
+      setSnappingSide("top");
+    } else if (isNearBottom) {
+      snappingRef.current = "bottom";
+      setSnappingSide("bottom");
+    }
+
+    // else setSnappingSide(null);
   };
 
   const handleMouseUp = () => {
     setDragging(false);
+
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+
+    const newSnap = snappingRef.current;
+    //console.log(newSnap);
+
+    if (newSnap) {
+      console.log(window.innerHeight);
+      let newX = position.x;
+      let newY = position.y;
+      let width = 0;
+      let height = 0;
+
+      switch (newSnap) {
+        case "left":
+          newX = 0;
+          newY = 0;
+          width = vw / 2;
+          height = vh;
+          console.log("left");
+          break;
+        case "right":
+          newX = vw / 2;
+          newY = 0;
+          width = vw / 2;
+          height = vh;
+          break;
+        case "top":
+          newX = 0;
+          newY = 0;
+          width = vw;
+          height = vh / 2;
+          break;
+        case "bottom":
+          newX = 0;
+          newY = vh / 2;
+          width = vw;
+          height = vh / 2;
+          break;
+      }
+
+      updateWindowPosition(id, { x: newX, y: newY });
+      setSnapSize({ width, height });
+      console.log("Snapped to:", newSnap);
+      console.log("Dimensions:", width, height);
+    }
+
     setSnappingSide(null);
   };
 
@@ -111,9 +181,11 @@ const Window: React.FC<WindowProps> = ({
           backgroundColor: color,
           top: position.y,
           left: position.x,
-          zIndex,
+          zIndex: zIndex,
+          width: snapSize ? `${snapSize.width}px` : "280px",
+          height: snapSize ? `${snapSize.height}px` : "240px",
         }}
-        className="absolute w-70 h-60 rounded shadow-lg flex flex-col"
+        className="absolute rounded shadow-lg flex flex-col"
       >
         {/* Header */}
         <div

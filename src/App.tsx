@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Window, { type Position } from "./components/Window";
 
 let idCounter = 0;
 
 const App = () => {
   const [windows, setWindows] = useState<any[]>([]);
-  const [highestZIndex, setHighestZIndex] = useState(1);
+  const highestZIndexRef = useRef(0);
 
   const createWindow = () => {
     const viewportWidth = window.innerWidth;
@@ -14,14 +14,15 @@ const App = () => {
     const windowWidth = 280;
     const windowHeight = 240;
 
+    highestZIndexRef.current += 1;
     const newWindow = {
       id: idCounter++,
       color: getRandomColor(),
       position: {
         x: Math.floor(Math.random() * (viewportWidth - windowWidth)),
         y: Math.floor(Math.random() * (viewportHeight - windowHeight)),
-        zIndex: highestZIndex + 1,
       },
+      zIndex: highestZIndexRef.current,
     };
     setWindows([...windows, newWindow]);
   };
@@ -37,10 +38,10 @@ const App = () => {
   };
 
   const bringToFront = (id: number) => {
-    setHighestZIndex((prev) => prev + 1);
+    highestZIndexRef.current += 1;
     setWindows((prev) =>
       prev.map((win) =>
-        win.id === id ? { ...win, zIndex: highestZIndex + 1 } : win
+        win.id === id ? { ...win, zIndex: highestZIndexRef.current } : win
       )
     );
   };
@@ -60,7 +61,7 @@ const App = () => {
 
       <button
         onClick={createWindow}
-        className="absolute bottom-4 right-4 bg-blue-800 text-white px-4 py-2 rounded-full text-2xl"
+        className="absolute bottom-4 right-4 bg-blue-800 text-white px-4 py-2 rounded-full text-2xl z-50"
       >
         +
       </button>
