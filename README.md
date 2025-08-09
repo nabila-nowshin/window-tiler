@@ -11,7 +11,12 @@ Users can create draggable, snappable windows that can be nested inside one anot
 - Move windows by dragging their title bars
 - Snap windows to any screen edge with a transparent preview overlay
 - Nested snapping inside snapped windows (windows can snap inside other windows)
+  -Windows can snap on all sides (top, bottom, left, right), including nested snapping inside other windows.
 - Close windows with a close button; layouts update accordingly
+
+## Nested Snapping Example
+
+![Nested Snapping](./src/assets/nested-snapping.png)
 
 ---
 
